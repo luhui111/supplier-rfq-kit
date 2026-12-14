@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Factory quote comparison · SourcedCN</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#113d38;--sub:#48615c;--line:#d1ded8;--paper:#f3f5ee}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1160px;padding:30px min(4vw,40px);margin:auto}
+header,.actions,.brief{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+header,.brief{justify-content:space-between}
+header{padding-bottom:20px;border-bottom:1px solid var(--line)}
+strong{font-size:18px;letter-spacing:-.03em}
+small,p{color:var(--sub)}small{display:block;font-size:14px}
+h1{font:normal clamp(37px,5vw,62px)/1.1 Georgia,serif;letter-spacing:-.05em;margin:30px 0 8px}
+p{margin:0 0 20px;max-width:80ch}
+button,input{font:inherit;color:inherit;border:1px solid #a8bdb4;background:white;padding:9px 11px;border-radius:7px}
+button{cursor:pointer;font-weight:600;font-size:14px}
+button.primary{background:var(--ink);color:white}
+button:hover{box-shadow:0 0 0 2px #83bcab}
+:focus-visible{outline:3px solid #b14c16;outline-offset:2px}
+input{width:100%;margin-top:4px;min-width:0;font-weight:400;font-size:16px}
+input::placeholder{color:#627770}
+label{display:block;font-weight:600;font-size:14px;min-width:0}
+.brief{background:#e1ede6;border-radius:13px;padding:18px 22px;margin:25px 0 14px}
+.brief label{flex:1 1 300px}.brief aside{flex:1 1 260px}
+.grid,.pair{display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.pair{grid-template-columns:minmax(85px,1fr) minmax(0,2fr);gap:10px}
+article{border:1px solid var(--line);background:white;border-radius:13px;padding:19px;display:grid;gap:12px;align-content:start;min-width:0}
+h2{font:600 13px/1.5 system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;margin:0}
+output{display:block;font-size:clamp(20px,2.2vw,30px);letter-spacing:-.04em;font-weight:650;overflow-wrap:anywhere;line-height:1.25}
+.summary{border-top:1px solid var(--line);padding-top:14px;margin-top:3px}
+.warning{color:#904011}.warning:empty{display:none}
+#decision{margin:18px 0 14px;border-radius:9px;padding:13px 17px;background:#fae9d1;color:#743b0b;font-weight:600;overflow-wrap:anywhere}
+#decision.ready{background:var(--ink);color:white}
+footer{margin:22px 0 0;border-top:1px solid var(--line);padding-top:16px}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.brief{padding:16px}article{padding:16px}button{padding:10px}}
+@media print{.actions{display:none}body,article{background:white}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}article{padding:10px;break-inside:avoid}input{font-size:12px;padding:3px}main{padding:0}}
+</style>
+</head>
+<body>
+<main>
+<header><strong>SourcedCN &nbsp; / &nbsp; Buyer tools</strong><div class="actions"><button id="demo">Try example</button><button id="reset">Clear</button><button id="download" class="primary">Export CSV ↓</button></div></header>
+<h1>Compare factory quotes</h1>
+<p>Compare the first order for one product specification. Use one unit price per supplier across all designs. Leave unknown costs blank. Enter 0 only for a confirmed zero or an included charge.</p>
+<section class="brief">
+<label>Units by design, separated by commas<input id="quantities" type="text" placeholder="300, 200, 500" maxlength="240" aria-describedby="help" autocomplete="off"></label>
+<aside><strong id="total">Enter your order split</strong><small id="help">Use 1000 for one thousand. Treat each colour or print with a separate minimum as a design.</small></aside>
+</section>
+<div class="grid" id="cards"></div>
+<div id="decision" role="status"></div>
+<small>Use the same material, dimensions, packaging, currency, delivery term and named point. Other charges are the total for this order up to that point. Exclude anything already in the unit price. Only include confirmed costs. A lower subtotal does not establish supplier quality or the final cost at destination.</small>
+<footer><small>Works offline. No uploads, tracking or saved quotes. Export before closing this page. CSV files contain any supplier names and commercial terms you enter. Keep them private.</small></footer>
+</main>
+<script>
+'use strict';
+const columns=['Supplier','Currency','Delivery term and named point','Unit price','Tooling total','Other charges total','MOQ per design'];
+const letters=['A','B','C'];
+// Use millionths for exact addition. All displayed totals are quoted amounts.
+function money(s){
+ if(!/^\d{1,10}(?:\.\d{1,6})?$/.test(s))return null;
+ const [whole,part='']=s.split('.');
+ return BigInt(whole)*1000000n+BigInt(part.padEnd(6,'0'));
+}
+function amount(n){
+ const decimals=String(n%1000000n).padStart(6,'0').replace(/0+$/,'').padEnd(2,'0');
+ return String(n/1000000n)+'.'+decimals;
+}
+function order(s){
+ const parts=s.split(',').map(v=>v.trim());
+ if(!parts.every(x=>/^\d{1,9}$/.test(x)&&Number(x)>0))return null;
+ const units=parts.map(Number);
+ return {units,total:units.reduce((a,b)=>a+b,0)};
+}
+function evaluateQuote(q,row){
+ const [,ccy,point,unit,tool,extra,min]=row;
+ const currency=ccy.toUpperCase();
+ const basis=point.toUpperCase().replace(/\s+/g,' ');
+ const issues=[];
+ const [u,t,x]=[unit,tool,extra].map(money);
+ if(!/^[A-Z]{3}$/.test(currency))issues.push('Enter a three-letter currency code.');
+ if(!basis)issues.push('Confirm delivery term and named point.');
+ if(!u)issues.push('Check the unit price.');
+ if(t===null)issues.push('Confirm the tooling total.');
+ if(x===null)issues.push('Confirm other charges.');
+ if(!/^\d{1,9}$/.test(min))issues.push('Confirm the minimum per design.');
+ else if(q){
+  const misses=q.units.map((n,i)=>n<Number(min)?i+1:0).filter(Boolean);
+  if(misses.length)issues.push('Below MOQ on design '+misses.join(', ')+'.');
+ }
+ const total=q&&u&&t!==null&&x!==null?BigInt(q.total)*u+t+x:null;
+ const each=total===null?null:(total+BigInt(Math.floor(q.total/2)))/BigInt(q.total);
+ return {currency,basis,total,each,issues};
+}
+function compare(q,results){
+ if(!q)return 'Enter positive whole units for each design.';
+ const notes=[];
+ for(const key of ['currency','basis']){
+  const distinct=new Set(results.map(r=>r[key]).filter(Boolean));
+  if(distinct.size>1)notes.push(key==='currency'?'Currencies differ. No FX conversion is applied.':'Delivery terms or named points differ. Ask for a common basis.');
+ }
+ if(results.some(r=>r.issues.length))notes.push('Resolve the flagged fields before comparing all three quotes.');
+ if(notes.length)return notes.join(' ');
+ const lowest=results.reduce((a,r)=>a<r.total?a:r.total,results[0].total);
+ const ids=results.flatMap((r,i)=>r.total===lowest?[letters[i]]:[]);
+ return 'Lowest first-order subtotal · '+ids.join(' and ')+' · '+results[0].currency+' '+amount(lowest);
+}
+function csvCell(value){
+ let s=String(value).replace(/[\u0000-\u001f\u007f]/g,' ');
+ // Guard spreadsheet formulas even after leading whitespace or invisible characters.
+ if(/^[\s\p{Cf}]*[=+\-@＝＋－＠]/u.test(s))s="'"+s;
+ return '"'+s.replace(/"/g,'""')+'"';
+}
+function csv(q,rows,results,message){
+ const data=[['Quote',...columns,'Units by design','Units total','First-order subtotal','Effective unit cost','Checks','Comparison']];
+ rows.forEach((row,i)=>{
+  const r=results[i];
+  data.push([letters[i],...row,q?q.units.join(' / '):'',q?q.total:'',r.total===null?'':amount(r.total),r.each===null?'':amount(r.each),r.issues.join(' '),message]);
+ });
+ return data.map(row=>row.map(csvCell).join(',')).join('\r\n')+'\r\n';
+}
+function init(){
+ const el=id=>document.getElementById(id);
+ const fields=letters.map(id=>{
+  const card=document.createElement('article');
+  card.innerHTML='<h2>Quote '+id+'</h2><label>Supplier reference<input placeholder="Factory '+id+'" maxlength="100"></label>'+
+   '<div class="pair"><label>Currency<input maxlength="3" placeholder="USD"></label><label>Term + named point<input maxlength="120" placeholder="FOB Shenzhen"></label></div>'+
+   '<label>Unit price<input maxlength="17" inputmode="decimal" placeholder="1.20"></label>'+
+   '<label>Tooling · all designs<input maxlength="17" inputmode="decimal" placeholder="Moulds, dies, plates"></label>'+
+   '<label>Other charges · order total<input maxlength="17" inputmode="decimal" placeholder="Packing, transport"></label>'+
+   '<label>MOQ · units per design<input maxlength="9" inputmode="numeric" placeholder="100"></label>'+
+   '<div class="summary"><small>First-order subtotal</small><output>—</output><small class="each"></small></div><small class="warning"></small>';
+  el('cards').append(card);
+  const inputs=Array.from(card.querySelectorAll('input'));
+  inputs.forEach((x,i)=>{x.autocomplete='off';x.setAttribute('aria-label',id+' · '+columns[i]);});
+  return {card,inputs};
+ });
+ function update(){
+  const q=order(el('quantities').value);
+  el('total').textContent=q?q.total.toLocaleString('en-US')+' units · '+q.units.length+' design'+(q.units.length===1?'':'s'):'Enter your order split';
+  const rows=fields.map(f=>f.inputs.map(x=>x.value.trim()));
+  const results=rows.map(row=>evaluateQuote(q,row));
+  fields.forEach(({card},i)=>{
+   const r=results[i];
+   const prefix=/^[A-Z]{3}$/.test(r.currency)?r.currency+' ':'';
+   card.querySelector('output').textContent=r.total===null?'—':prefix+amount(r.total);
+   card.querySelector('.each').textContent=r.each===null?'':prefix+amount(r.each)+' per unit including fees';
+   card.querySelector('.warning').textContent=rows[i].some(Boolean)?r.issues.join(' '):'';
+  });
+  const message=compare(q,results);
+  el('decision').textContent=message;
+  el('decision').classList.toggle('ready',message.startsWith('Lowest'));
+  return {q,rows,results,message};
+ }
+ function replace(example){
+  if(Array.from(document.querySelectorAll('input')).some(x=>x.value)&&!confirm('Replace all current entries? Export a CSV first if you need a copy.'))return;
+  el('quantities').value=example?'300, 200, 500':'';
+  const examples=[['Sample A','USD','FOB Shenzhen','1.20','80','20','200'],['Sample B','USD','FOB Shenzhen','1.16','160','25','200'],['Sample C','USD','FOB Shenzhen','1.28','0','10','150']];
+  fields.forEach((f,i)=>f.inputs.forEach((x,k)=>{x.value=example?examples[i][k]:'';}));
+  update();
+ }
+ el('demo').onclick=()=>replace(true);
+ el('reset').onclick=()=>replace(false);
+ document.addEventListener('input',update);
+ el('download').onclick=()=>{
+  const {q,rows,results,message}=update();
+  const blob=new Blob(['\uFEFF',csv(q,rows,results,message)],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='factory-quotes.csv';
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ };
+ update();
+}
+if(typeof document!=='undefined')init();
+</script>
+</body>
+</html>
