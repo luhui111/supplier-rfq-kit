@@ -36,6 +36,8 @@ B has the lowest printed unit price. C has the lowest subtotal for this order. I
 
 Send the [bilingual template](RFQ-template.md) to each supplier with the same revision number. For a shorter English draft, use [SourcedCN's RFQ builder](https://sourcedcn.com/rfq?utm_source=github). If the seller and production workshop may be different businesses, use [these supplier verification questions](https://sourcedcn.com/guides/china-manufacturer-or-trading-company?utm_source=github) before comparing production claims.
 
+For multi-piece orders, check the stock of each component first. The [bilingual bedding example](bedding-stock-check.md) shows how to count matching sets by print and size and ask for a complete sample.
+
 ## Optional checks
 
 Run `node test.mjs` with a modern Node.js runtime to check the comparison logic and CSV safeguards. No packages are required. The HTML file works independently of the test file.
