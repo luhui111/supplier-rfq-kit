@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Multi-supplier carton count &amp; CBM worksheet · SourcedCN</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#113d38;--sub:#48615c;--line:#cddbd2;--paper:#f3f5ee;--warn:#903611}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1140px;margin:auto;padding:24px clamp(15px,4vw,40px)}
+header,.bar,.rowhead,.tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}
+header,.bar,.rowhead{justify-content:space-between}
+header{padding-bottom:16px;border-bottom:1px solid var(--line)}
+header strong{font-size:19px;letter-spacing:-.04em}
+small,p{color:var(--sub)}small,label{font-size:14px}
+h1{font:normal clamp(36px,5vw,60px)/1.08 Georgia,serif;letter-spacing:-.045em;margin:30px 0 10px}
+p{max-width:80ch;margin:4px 0 14px}
+button,input{font:inherit;color:inherit;border:1px solid #94aea4;background:white;padding:9px 11px;border-radius:7px}
+button,summary{cursor:pointer;font-weight:620;font-size:14px}
+button:hover:enabled{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+button.primary{background:var(--ink);color:white}
+button:disabled{opacity:.52;cursor:default}
+:focus-visible{outline:3px solid #b14c16;outline-offset:2px}
+input{display:block;width:100%;margin-top:4px;min-width:0;font-variant-numeric:tabular-nums}
+input[aria-invalid=true]{border:2px solid var(--warn)}
+a{color:var(--ink);text-underline-offset:3px}
+section,details{border:1px solid var(--line);border-radius:12px;padding:clamp(14px,2vw,22px);margin:14px 0;background:white}
+details p{margin:12px 0 0}
+.rowhead{margin-bottom:12px}
+h2{margin:0;font-size:18px;letter-spacing:-.02em}
+.note{font-size:14px;color:var(--sub)}
+.bar{margin-top:24px}
+.fields,.split{display:grid;gap:12px;grid-template-columns:repeat(6,minmax(0,1fr))}
+.fields>div{grid-column:span 4;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.fields>div.tail{grid-column:3/-1}
+.fields>div[hidden],[hidden]{display:none}
+label{min-width:0;display:flex;flex-direction:column;justify-content:space-between}
+.warning{font-size:14px;color:var(--warn);margin:10px 0 0}
+#summary{background:var(--ink);color:white;padding:20px 24px;border-radius:12px;margin:20px 0 10px}
+#summary p{max-width:none;color:#def0e3;margin:0}
+.split{grid-template-columns:repeat(3,minmax(0,1fr))}
+.split span{color:#d9f0db;font-size:14px}
+.split b{display:block;font-size:clamp(21px,3vw,33px);font-weight:570;letter-spacing:-.03em;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#status{font-size:14px;border-top:1px solid #ffffff47;padding-top:12px;margin-top:12px!important}
+footer{margin:28px 0 12px;padding-top:16px;border-top:1px solid var(--line)}
+@media(max-width:850px){.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.fields>div,.fields>div.tail{grid-column:1/-1}}
+@media(max-width:520px){.fields>div{grid-template-columns:1fr 1fr}.fields>div{border-top:1px solid var(--line);padding-top:12px}.split{grid-template-columns:1fr;gap:6px}.split>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px}.note{width:100%}#summary{padding:16px}}
+@media print{body,section,#summary{background:white;color:black}#summary p,.split span{color:black}.tools,button,details,footer,.bar small,header small{display:none}main{padding:0}h1{font-size:30px}section,#summary{break-inside:avoid;padding:10px;margin:9px 0}.fields{grid-template-columns:repeat(6,minmax(0,1fr))}.fields>div{grid-column:span 4}.fields>div.tail{grid-column:3/-1}input{border:0;padding:0;font-size:13px}label{font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+<header><strong>SourcedCN</strong><small>Offline worksheet &nbsp; / &nbsp; China sourcing</small></header>
+<h1>Carton count &amp; shipping volume</h1>
+<p>Check the number of cartons, cubic metres (CBM) and gross weight before asking for a freight quote. Use one line per product and packing pattern. Keep the same unit throughout each line, such as one complete set.</p>
+<details><summary>Ask for packing details · English / 中文</summary>
+<p>Please confirm the quantity, units per full carton, packed outer dimensions in cm and gross weight in kg per carton. For any partial carton, give its actual contents, outer dimensions and gross weight separately. Flag estimates. If shipping on pallets, also give the loaded measurements and gross weight for each pallet.</p>
+<p lang="zh-Hans">请按款式和装箱方式分行确认总数量、每整箱装量、封箱后的外长宽高（厘米）和每箱毛重（公斤）。尾箱如未装满，请单列实装数量、外尺寸和毛重。预估数据请注明。如需打托，请另列每托含货和托盘的外尺寸及毛重。</p>
+</details>
+<div class="bar"><div class="tools"><button id="demo">Try example</button><button id="clear">Clear all</button></div><small id="mode">Blank worksheet</small></div>
+<noscript>Enable JavaScript for the worksheet. You can use the supplier request above without it.</noscript>
+<div id="rows"></div>
+<div class="bar"><div class="tools"><button id="add">+ Add line</button><button id="less">Remove last</button></div><small>Up to six lines · Outer dimensions in cm · Gross kg per carton</small></div>
+<div id="summary" role="status" aria-live="polite" aria-atomic="true">
+<div class="split"><div><span>Cartons</span><b id="cartons">—</b></div><div><span>Volume (m³)</span><b id="cbm">—</b></div><div><span>Gross weight (kg)</span><b id="mass">—</b></div></div>
+<p id="status">Enter a quantity and units per full carton to start.</p></div>
+<p><small>Use a decimal point for fractions and up to three decimal places. Blank lines are ignored. Totals use unrounded values. Recheck weights and dimensions after consolidation or palletising.</small></p>
+<div class="tools"><button disabled class="primary" id="csv">Download packing CSV</button><button id="print" disabled>Print summary</button></div>
+<footer>
+<h2>Ready to compare freight?</h2>
+<p>Ask for quotes to the same address using the same goods and delivery window. Once you have the costs, <a href="https://sourcedcn.com/guides/china-sample-shipping-cost?utm_source=github" target="_blank" rel="noopener">compare separate shipping with one consolidated shipment</a>.</p>
+<small>The link opens SourcedCN online. This file does not send or save your entries. Save the CSV before leaving. This planning sheet does not determine chargeable weight, container fit or freight price.</small>
+</footer></main>
+<script>
+function calculatePacking(rows) {
+  if(!Array.isArray(rows)||rows.length>6)return {ok:false};
+  const lines=[];
+  const integer=(s,cap)=>/^[0-9]{1,7}$/.test(s)&&Number(s)>0&&Number(s)<=cap;
+  const number=s=>/^[0-9]{1,5}(?:\.[0-9]{1,3})?$/.test(s)&&Number(s)>0&&Number(s)<=99999;
+  for(const [index,row] of rows.entries()){
+    if(!row||typeof row!=='object')return {ok:false};
+    const val=k=>String(row[k]??'').trim();
+    if(!['units','per','l','w','h','kg','tailL','tailW','tailH','tailKg'].some(k=>val(k)))continue;
+    const fail=field=>({ok:false,index,field});
+    if(!integer(val('units'),9999999))return fail('units');
+    if(!integer(val('per'),999999))return fail('per');
+    const units=Number(val('units')),per=Number(val('per'));
+    const full=Math.floor(units/per),tail=units%per;
+    const item={index,full,tail,cartons:full+(tail?1:0),cbm:0,kg:0};
+    for(const [n,keys] of [[full,['l','w','h','kg']],[tail?1:0,['tailL','tailW','tailH','tailKg']]]){
+      if(!n)continue;
+      for(const k of keys)if(!number(val(k)))return fail(k);
+      const [l,w,h,kg]=keys.map(k=>Number(val(k)));
+      item.cbm+=n*l*w*h/1000000;
+      item.kg+=n*kg;
+    }
+    lines.push(item);
+  }
+  if(!lines.length)return {ok:false};
+  const sum=k=>lines.reduce((a,row)=>a+row[k],0);
+  return {ok:true,lines,cartons:sum('cartons'),cbm:sum('cbm'),kg:sum('kg')};
+}
+if(typeof document!=='undefined'){
+  const get=id=>document.getElementById(id);
+  const set=(id,s)=>get(id).textContent=s;
+  const ids=['A','B','C','D','E','F'];
+  const names={units:'Order units',per:'Units / full carton',l:'Full L (cm)',w:'Full W (cm)',h:'Full H (cm)',kg:'Full kg',tailL:'Partial L (cm)',tailW:'Partial W (cm)',tailH:'Partial H (cm)',tailKg:'Partial kg'};
+  const keys=Object.keys(names);
+  const value=(id,key)=>get(id+'-'+key).value.trim();
+  const snapshot=()=>ids.slice(0,size).map(id=>Object.fromEntries(keys.map(k=>[k,value(id,k)])));
+  const sample=[
+    {units:'52',per:'12',l:'50',w:'40',h:'30',kg:'8',tailL:'50',tailW:'40',tailH:'15',tailKg:'3'},
+    {units:'60',per:'20',l:'60',w:'40',h:'25',kg:'10'}
+  ];
+  let size=2,demo=false,hasExample=false;
+  const field=(id,k)=>'<label>'+names[k]+'<input id="'+id+'-'+k+'" aria-label="'+id+' '+names[k]+'" inputmode="'+(['units','per'].includes(k)?'numeric':'decimal')+'" autocomplete="off"></label>';
+  for(const id of ids){
+    const s=document.createElement('section');
+    s.id='line-'+id;
+    s.innerHTML='<div class="rowhead"><h2>Line '+id+'</h2><span id="note-'+id+'" class="note"></span></div><div class="fields">'+
+      keys.slice(0,2).map(k=>field(id,k)).join('')+'<div id="full-'+id+'">'+keys.slice(2,6).map(k=>field(id,k)).join('')+'</div>'+
+      '<div class="tail" id="tail-'+id+'">'+keys.slice(6).map(k=>field(id,k)).join('')+'</div></div><p class="warning" id="warn-'+id+'"></p>';
+    get('rows').appendChild(s);
+  }
+  const display=(v,dec)=>v>0&&v<10**(-dec)?'< '+(10**(-dec)).toFixed(dec):v.toLocaleString('en-US',{maximumFractionDigits:dec});
+  function refresh(){
+    const rows=snapshot(),total=calculatePacking(rows);
+    ids.forEach((id,i)=>{
+      const line=get('line-'+id);
+      line.hidden=i>=size;
+      if(line.hidden)return;
+      const r=rows[i];
+      const ready=/^\d{1,7}$/.test(r.units)&&/^\d{1,7}$/.test(r.per)&&+r.units>0&&+r.per>0&&+r.per<=999999;
+      const full=ready?Math.floor(+r.units/+r.per):0,tail=ready?(+r.units%+r.per):0;
+      get('tail-'+id).hidden=!tail;
+      get('full-'+id).hidden=ready&&!full;
+      const result=calculatePacking([r]);
+      const error=result.field;
+      const partial=tail?' + 1 partial carton ('+tail+' units)':'';
+      const note=ready?full+' full carton'+(full===1?'':'s')+partial:'Enter whole quantities';
+      set('note-'+id,note+(result.ok?' · '+display(result.cbm,6)+' m³ · '+display(result.kg,3)+' kg':''));
+      set('warn-'+id,error?'Check “'+names[error]+'”. '+(['units','per'].includes(error)?'Use a positive whole number up to '+(error==='units'?'9,999,999.':'999,999.'):'Use a positive value up to 99999, with at most three decimals.'):'');
+      for(const k of keys){
+        const el=get(id+'-'+k);
+        if(k===error)el.setAttribute('aria-invalid','true');else el.removeAttribute('aria-invalid');
+      }
+    });
+    set('mode',demo?'Example figures':hasExample?'Edited example · Review every line':rows.some(r=>Object.values(r).some(Boolean))?'Your packing check':'Blank worksheet');
+    set('cartons',total.ok?display(total.cartons,0):'—');
+    set('cbm',total.ok?display(total.cbm,6):'—');
+    set('mass',total.ok?display(total.kg,3):'—');
+    set('status',total.ok?(demo?'Illustration only. ':'')+'Includes '+total.lines.length+' completed '+(total.lines.length===1?'line.':'lines.')+' Carton totals exclude pallets.':
+      (total.field?'Complete line '+ids[total.index]+' to calculate the entire shipment.':'Enter the order quantity and units per full carton to start.'));
+    get('csv').disabled=get('print').disabled=!total.ok;
+    get('add').disabled=size>=6;get('less').disabled=size<=1;
+  }
+  function clear(id,fields=keys){for(const k of fields)get(id+'-'+k).value=''}
+  function replace(showDemo){
+    if(!demo&&snapshot().some(row=>Object.values(row).some(Boolean))&&!confirm('Replace all current entries? Save a CSV first if you need them.'))return;
+    ids.forEach(id=>clear(id));
+    size=2;demo=hasExample=showDemo;
+    if(showDemo)sample.forEach((row,i)=>{for(const [k,v] of Object.entries(row))get(ids[i]+'-'+k).value=v});
+    refresh();get('A-units').focus();
+  }
+  get('rows').addEventListener('input',e=>{
+    demo=false;
+    const [id,k]=e.target.id.split('-');
+    if(k==='units'||k==='per')clear(id,keys.slice(6));
+    refresh();
+  });
+  get('demo').onclick=()=>replace(true);
+  get('clear').onclick=()=>replace(false);
+  get('add').onclick=()=>{if(size<6){demo=false;size++;refresh();get(ids[size-1]+'-units').focus()}};
+  get('less').onclick=()=>{
+    if(size<=1)return;
+    if(Object.values(snapshot()[size-1]).some(Boolean)&&!confirm('Remove line '+ids[size-1]+' and its figures?'))return;
+    clear(ids[--size]);demo=false;refresh();get('add').focus();
+  };
+  get('print').onclick=()=>window.print();
+  get('csv').onclick=()=>{
+    const rows=snapshot(),r=calculatePacking(rows);
+    if(!r.ok)return;
+    const state=demo?'Example':hasExample?'Edited example':'Entered';
+    const lines=[['Basis','Line','Packing','Cartons','Units per carton','Units','Outer L cm','Outer W cm','Outer H cm','Gross kg per carton','Total kg','Total m3']];
+    for(const v of r.lines){
+      const row=rows[v.index];
+      for(const [n,units,label,fields] of [[v.full,Number(row.per),'Full',keys.slice(2,6)],[v.tail?1:0,v.tail,'Partial',keys.slice(6)]]){
+        if(!n)continue;
+        const [l,w,h,kg]=fields.map(k=>Number(row[k]));
+        lines.push([state,ids[v.index],label,n,units,n*units,l,w,h,kg,(n*kg).toFixed(3),Number((n*l*w*h/1000000).toPrecision(13))]);
+      }
+    }
+    lines.push([state,'ALL','Total',r.cartons,'','','','','','',r.kg.toFixed(3),Number(r.cbm.toPrecision(13))]);
+    const blob=new Blob([lines.map(r=>r.join(',')).join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'});
+    const url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download='carton-check'+(hasExample?'-example':'')+'.csv';
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
+  refresh();
+}
+</script>
+</body>
+</html>

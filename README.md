@@ -40,6 +40,25 @@ For multi-piece orders, check the stock of each component first. The [bilingual 
 
 Use the [bilingual carton sample check](carton-sample-check.md) to compare inside dimensions, test reports and flat bundle volume before pricing corrugated shipping boxes.
 
+## Check full cartons and the last partial carton
+
+Download [packing-list.html](packing-list.html) with **Download raw file** and open it offline. Use **Try example**, then **Clear all** to start your own check. The sheet includes a supplier request in English and Chinese. It accepts up to six packing lines and exports the carton details to CSV.
+
+**What if a 52-set order packs 12 sets per carton?** Four full cartons take 48 sets. Ask the factory for the packed measurements and gross weight of the remaining four sets in their own carton. That carton may be smaller, or it may use the same box with extra padding.
+
+| Example packing line | Cartons | Units per carton | Outside cm | Gross kg per carton | Total m³ | Total kg |
+| --- | ---: | ---: | --- | ---: | ---: | ---: |
+| A · Full | 4 | 12 | 50 × 40 × 30 | 8 | 0.24 | 32 |
+| A · Partial | 1 | 4 | 50 × 40 × 15 | 3 | 0.03 | 3 |
+| B · Full | 3 | 20 | 60 × 40 × 25 | 10 | 0.18 | 30 |
+| **Combined** | **8** | | | | **0.45** | **65** |
+
+Multiply the outside length, width and height in centimetres by the number of identical cartons, then divide by 1,000,000 for cubic metres. Add the measured gross weights separately. These figures are illustrative. Keep each packing pattern on its own line. For mixed cartons, count each physical box once and itemise its contents separately.
+
+If you change a quantity, re-enter that line’s partial carton measurements. Use one sheet per shipping option. Confirm the final packed measurements after any repacking or palletising. The worksheet is for planning. See the [packing list overview from the U.S. International Trade Administration](https://www.trade.gov/packing-list) and [DHL’s guide to chargeable weight](https://www.dhl.com/pt-en/home/global-forwarding/freight-forwarding-education-center/calculating-chargeable-weights.html).
+
+Get a quote for direct delivery from each factory and another for delivery to the same warehouse in China. With those figures, [calculate the break-even freight price for combining orders from multiple suppliers](https://sourcedcn.com/guides/china-sample-shipping-cost?utm_source=github). Use the same final address and check which costs are included on each route.
+
 ## Optional checks
 
-Run `node test.mjs` with a modern Node.js runtime to check the comparison logic and CSV safeguards. No packages are required. The HTML file works independently of the test file.
+Run `node test.mjs` with a modern Node.js runtime to check the comparison logic and CSV safeguards. Run `node test-packing.mjs` to check carton counts, missing measurements and weight and volume totals. No packages are required. Both HTML files work independently of the test files.
