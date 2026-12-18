@@ -38,6 +38,8 @@ Send the [bilingual template](RFQ-template.md) to each supplier with the same re
 
 For multi-piece orders, check the stock of each component first. The [bilingual bedding example](bedding-stock-check.md) shows how to count matching sets by print and size and ask for a complete sample.
 
+Use the [bilingual carton sample check](carton-sample-check.md) to compare inside dimensions, test reports and flat bundle volume before pricing corrugated shipping boxes.
+
 ## Optional checks
 
 Run `node test.mjs` with a modern Node.js runtime to check the comparison logic and CSV safeguards. No packages are required. The HTML file works independently of the test file.
