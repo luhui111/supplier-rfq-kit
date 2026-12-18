@@ -40,6 +40,20 @@ For multi-piece orders, check the stock of each component first. The [bilingual 
 
 Use the [bilingual carton sample check](carton-sample-check.md) to compare inside dimensions, test reports and flat bundle volume before pricing corrugated shipping boxes.
 
+## Replacing a supplier for a repeat order
+
+Use the [bilingual sample checklist](reorder-sample-checklist.csv) to compare your last approved piece with two alternatives. Download the CSV, open it as UTF-8 and keep your filled copy private. Put the requirement in column B before you look at either seller's price. Record each sample's measurements and the date in columns C and D. Column E contains the corresponding questions in Chinese.
+
+| Check | Last approved piece | Sample A | Sample B |
+| --- | --- | --- | --- |
+| Main piece | Fitted sheet | Bedspread | Fitted sheet |
+| Pillowcases | Two, 50 × 70 cm each | Two, 50 × 70 cm each | Size unconfirmed |
+| Next step | Keep as reference | Reject this pack | Measure both cases before approval |
+
+This is a worked example. If you have only listing photos, leave unverified measurements blank. The [1688 bedding comparison](https://sourcedcn.com/guides/find-china-factory-from-product-photo?utm_source=github#bedding-photo) shows how to check the selected option when several suppliers show a similar print.
+
+**换厂补货怎样核样？** 先在 B 列写下旧样必须满足的条件，再把两个候选样品的实测结果填入 C、D 列。示例中，A 的枕套尺寸相符，但主件是床盖，不能直接用于床笠补货。B 的主件相符，仍需实测枕套。不要把未核实的字段填成零。保留旧样和双方确认的新样编号，填好的表格无需上传。
+
 ## Check full cartons and the last partial carton
 
 Download [packing-list.html](packing-list.html) with **Download raw file** and open it offline. Use **Try example**, then **Clear all** to start your own check. The sheet includes a supplier request in English and Chinese. It accepts up to six packing lines and exports the carton details to CSV.
