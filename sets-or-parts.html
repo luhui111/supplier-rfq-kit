@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Ready-made sets or separate parts? · 1688 order calculator · SourcedCN</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#0f3b37;--sub:#48615c;--line:#c7d5cd;--paper:#f4f5ef;--warm:#ffd297}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1090px;margin:auto;padding:22px clamp(14px,4vw,38px) 50px}
+header,.actions,.bar,.lead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding-bottom:16px}
+.actions{justify-content:flex-start}
+.brand,.eyebrow{font-weight:750;text-transform:uppercase;font-size:12px;letter-spacing:.11em}
+.brand{font-size:15px;letter-spacing:.04em;text-transform:none}
+.brand:before{content:"";background:var(--ink);display:inline-block;height:12px;width:12px;border-radius:2px;transform:rotate(45deg);margin:0 10px 0 3px}
+h1{font:normal clamp(34px,5vw,60px)/1.06 Georgia,serif;letter-spacing:-.035em;margin:.35em 0 .25em}
+h2{font-size:20px;margin:0}
+p{margin:.45em 0;max-width:77ch}
+.lead{margin:24px 0 16px;align-items:end}.lead>div{flex:1 1 520px}.lead label{width:175px}
+section,aside{border:1px solid var(--line);border-radius:14px;background:white;margin:14px 0;padding:clamp(14px,2.4vw,24px)}
+input,button{font:inherit;color:inherit;border:1px solid #8ba9a1;border-radius:7px;padding:9px;background:white;min-height:44px}
+input{width:100%;min-width:0;margin-top:5px;font-size:16px;font-weight:500;font-variant-numeric:tabular-nums}
+input[aria-invalid=true]{border:2px solid #a14021;background:#fff5ef}
+label{display:block;font-weight:650;font-size:13px;min-width:0}
+button{padding:8px 15px;cursor:pointer;font-size:14px;font-weight:680}
+.primary{background:var(--ink);color:white}button:hover{box-shadow:inset 0 0 0 2px #6e9f8c}
+:focus-visible{outline:3px solid #da722e;outline-offset:3px}
+.line{display:grid;gap:10px;grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;margin:12px 0;align-items:end}
+.ready{grid-template-columns:repeat(4,minmax(0,1fr))}
+#extras{max-width:390px}
+.part{padding-top:8px;border-top:1px solid #e3ebe4}
+.part .line{margin:4px 0 10px}
+.part:only-child{border:0}
+.note{font-size:14px;color:var(--sub)}
+#mode{border-radius:6px;background:#ffedcf;padding:4px 9px;font-weight:640}
+aside{background:var(--ink);color:#fff;border:none}
+.totals{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:15px 0}
+.totals div{border-top:1px solid #71948e;padding-top:10px;min-width:0}
+.totals b{display:block;color:var(--warm);font-size:clamp(23px,3vw,32px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;line-height:1.3}
+ul{padding-left:20px;margin:10px 0}
+li{overflow-wrap:anywhere;margin:4px 0}
+aside p{line-height:1.5}
+summary{cursor:pointer;font-weight:650}
+a{color:#145f50;text-underline-offset:3px}footer{margin-top:20px}
+@media(max-width:720px){.line{grid-template-columns:repeat(2,minmax(0,1fr))}.part label:first-child{grid-column:1/-1}.totals{grid-template-columns:1fr;gap:9px}.totals div{display:flex;justify-content:space-between;gap:8px;align-items:center}.totals b{text-align:right}.lead label{width:100%}}
+@media print{.actions,button,footer{display:none}body{background:white;font-size:11pt}main{padding:0}aside,.totals b{color:black;background:white}section,aside{break-inside:avoid}h1{font-size:28px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand">SourcedCN · Buying tools</div><div class="actions">
+<button type="button" id="example" class="primary">Try example</button>
+<button type="button" id="reset">Clear all</button>
+<button type="button" id="print">Print</button></div></header>
+<div class="lead"><div><span class="eyebrow">1688 trial order · CNY</span>
+<h1>Buy sets or buy parts?</h1>
+<p>Compare the cash needed for the same number of finished sets. Count the full packs you must pay for, including spare pieces.</p>
+<p class="note" id="mode">Blank worksheet · no automatic save</p></div>
+<label>Sets needed<input id="target" inputmode="numeric" autocomplete="off" placeholder="e.g. 36" maxlength="7"></label></div>
+<p class="note">Use prices for your actual pack count and one delivery point. A pack can hold just one unit. Enter 0 only for a confirmed zero cost. Each minimum is in whole packs, at least 1.</p>
+<section><h2>01 &nbsp; Ready-made sets</h2>
+<div class="line ready">
+<label>Sets per pack<input id="size" inputmode="numeric" maxlength="7"></label>
+<label>Min. packs<input id="min" inputmode="numeric" maxlength="7"></label>
+<label>Price per pack (¥)<input id="price" inputmode="decimal" maxlength="11"></label>
+<label>All extra costs (¥)<input id="fixed" inputmode="decimal" maxlength="11"></label>
+</div></section>
+<section>
+<div class="bar"><h2>02 &nbsp; Separate parts</h2>
+<div class="actions"><button id="remove" type="button">Remove last</button><button id="add" type="button">+ Add part</button></div></div>
+<p class="note">Use one row per required component. A pair of pencils needs 2 pieces per set if the seller counts individual pencils.</p>
+<div id="rows"></div>
+<label id="extras">All extra costs for the split order (¥)<input id="split" inputmode="decimal" maxlength="11"></label>
+<p class="note">For each option, add the quoted delivery, repacking, inspection, service and other applicable costs once. Count shared shipping only once. Check any seller-wide minimum separately.</p>
+</section>
+<aside aria-live="polite" aria-atomic="true">
+<h2 id="status">Order comparison</h2>
+<div class="totals"><div>Ready-made<b id="readyCost">—</b></div><div>Separate parts<b id="splitCost">—</b></div><div>Difference<b id="gap">—</b></div></div>
+<p id="result"></p><ul id="plan"></ul>
+</aside>
+<section><details><summary>How the calculation works</summary>
+<p>For each row, divide the target quantity times the pieces per set by pieces per pack and round up. Buy the greater of this result and the minimum number of packs. Multiply by the price per pack. Sum the rows and add the extra costs for that route.</p>
+<p>Spare quantities are measured against the requested number of sets. They have no resale credit in this comparison. Complete sets available from the parts are limited by the component that runs out first. Prices are entered in yuan with up to two decimals. Quantities must be whole numbers up to 1,000,000. Prices and extras must be below ¥100,000,000.</p>
+</details>
+<details open><summary>Ask each seller before ordering · English and Chinese</summary>
+<p>Please confirm the exact contents and measurements, units per pack, minimum packs per variant and the price at the requested quantity. Can you mix colors? Please list sample costs, the packing fee, freight to our agreed delivery point and the earliest dispatch date separately.</p>
+<p lang="zh">请确认每套的内容和尺寸、每包数量、每个款式的起订包数，以及按本次数量购买的每包价格。可以混色吗？请分开列明样费、包装费、送到约定收货点的运费和最早发货日期。</p>
+</details></section>
+<footer><p>Need help checking a listing? <a href="https://sourcedcn.com/1688-sourcing-agent-small-orders?utm_source=github" target="_blank" rel="noreferrer">Check 1688 trial costs and agent fees with SourcedCN ↗</a></p>
+<p class="note">The worksheet runs offline. Your entries stay on this page and are never included in the link. Only compare specifications and quality you have confirmed. Check stock and prices directly with each supplier.</p></footer>
+</main>
+<template id="part"><div class="part"><div class="line">
+<label>Part name (optional)<input type="text" maxlength="45" autocomplete="off"></label>
+<label>Pieces per set<input inputmode="numeric" maxlength="7"></label>
+<label>Pieces per pack<input inputmode="numeric" maxlength="7"></label>
+<label>Min. packs<input inputmode="numeric" maxlength="7"></label>
+<label>Price per pack (¥)<input inputmode="decimal" maxlength="11"></label>
+</div></div></template>
+<script id="math">
+"use strict";
+function qty(raw){
+  if (!/^[0-9]{1,7}$/.test(raw) || Number(raw)<1 || Number(raw)>1000000) throw RangeError("quantity");
+  return BigInt(raw);
+}
+function cents(raw){
+  if (!/^[0-9]{1,8}(?:\.[0-9]{1,2})?$/.test(raw)) throw RangeError("cost");
+  const [whole,part=""]=raw.split(".");
+  return BigInt(whole)*100n+BigInt(part.padEnd(2,"0"));
+}
+function planRow(target,units,pack,min,price){
+  const required=target*units;
+  const needed=(required+pack-1n)/pack;
+  const packs=needed>min?needed:min;
+  return {packs,spares:packs*pack-required,capacity:packs*pack/units,subtotal:packs*price};
+}
+function compare(target,ready,parts,extraReady,extraParts){
+  const a=planRow(target,1n,...ready);
+  const lines=parts.map(values=>planRow(target,...values));
+  const capacity=lines.map(l=>l.capacity).reduce((a,b)=>a<b?a:b);
+  const split=lines.reduce((cost,line)=>cost+line.subtotal,extraParts);
+  const whole=a.subtotal+extraReady;
+  return {a,lines,capacity,whole,split,delta:whole-split};
+}
+</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const money=n=>"¥"+(n/100n).toLocaleString("en-US")+"."+String(n%100n).padStart(2,"0");
+const parts=() => [...$("rows").children];
+function addPart(values=[]){
+  const box=$("part").content.firstElementChild.cloneNode(true);
+  const title="Part "+(parts().length+1);
+  box.setAttribute("role","group");
+  box.setAttribute("aria-label",title);
+  box.querySelectorAll("input").forEach((el,i)=>{
+    el.value=values[i]??"";
+    el.autocomplete="off";
+    el.setAttribute("aria-label",title+" · "+el.parentElement.textContent.trim());
+  });
+  $("rows").append(box);
+  return box;
+}
+function refresh(){
+  $("remove").disabled=parts().length<=2;
+  $("add").disabled=parts().length>=6;
+  let missing=0,invalid=0;
+  const parse=el=>{
+    const raw=el.value.trim();
+    el.removeAttribute("aria-invalid");
+    if (!raw){missing++;return;}
+    try{return el.inputMode==="numeric"?qty(raw):cents(raw);}
+    catch{invalid++;el.setAttribute("aria-invalid","true");}
+  };
+  const [target,pack,min,price,fixed,split]=["target","size","min","price","fixed","split"].map(id=>parse($(id)));
+  const lines=parts().map(p=>[...p.querySelectorAll("input")].slice(1).map(parse));
+  $("plan").replaceChildren();
+  const say=(id,text)=>$(id).textContent=text;
+  for(const id of ["readyCost","splitCost","gap"])say(id,"—");
+  if (invalid || missing){
+    say("status",invalid?"Check highlighted values":"Order comparison");
+    say("result",invalid?"Use positive whole counts up to 1,000,000. Enter non-negative CNY amounts below 100,000,000 with up to two decimal places.":"Fill in the remaining "+missing+" numeric fields to compare both options.");
+    return;
+  }
+  const r=compare(target,[pack,min,price],lines,fixed,split);
+  const diff=r.delta<0n?-r.delta:r.delta;
+  say("readyCost",money(r.whole));say("splitCost",money(r.split));say("gap",money(diff));
+  say("status",r.delta===0n?"The two totals match":(r.delta>0n?"Separate parts":"Ready-made sets")+" cost less");
+  say("result",r.delta===0n?"The totals match for the costs you entered. Check quality and timing before deciding.":"An additional "+money(diff)+" on the lower-cost route would make the totals equal. Check any unquoted charges.");
+  const item=text=>{const li=document.createElement("li");li.textContent=text;$("plan").append(li);};
+  item("Ready-made • "+r.a.packs+" pack(s) supply "+r.a.capacity+" sets, with "+r.a.spares+" above target.");
+  item("Separate parts • Enough for "+r.capacity+" complete sets before defects. Spare pieces below use your target of "+target+" sets.");
+  r.lines.forEach((line,i)=>{
+    const name=parts()[i].querySelector("input").value.trim()||"Part "+(i+1);
+    item(name+" • "+line.packs+" pack(s) cost "+money(line.subtotal)+". Spare pieces for this target — "+line.spares+".");
+  });
+}
+let edited=false,example=false;
+function mark(){
+  edited=true;
+  $("mode").textContent=example?"Edited example · check all remaining example prices":"Your working figures · check every cost";
+  refresh();
+}
+function start(demo){
+  if (edited && !window.confirm("Replace all current entries?")) return;
+  edited=false; example=demo;
+  $("rows").replaceChildren();
+  const values=demo?["36","6","6","54","12","60"]:[];
+  ["target","size","min","price","fixed","split"].forEach((id,i)=>$(id).value=values[i]??"");
+  (demo?[["Case","1","12","3","52"],["Pencil","2","25","3","24"],["Card","1","50","1","18"]]:[[],[]]).forEach(addPart);
+  $("mode").textContent=demo?"Example · 36 stationery sets · fictional prices":"Blank worksheet · no automatic save";
+  refresh();
+}
+document.querySelectorAll("input").forEach(el=>el.autocomplete="off");
+document.addEventListener("input",mark);
+$("add").onclick=()=>{if(parts().length<6){addPart().querySelector("input").focus();mark();}};
+$("remove").onclick=()=>{if(parts().length>2){const last=parts().at(-1);if([...last.querySelectorAll("input")].some(el=>el.value) && !window.confirm("Remove the last part and its values?"))return;last.remove();mark();}};
+$("example").onclick=()=>start(true);
+$("reset").onclick=()=>start(false);
+$("print").onclick=()=>window.print();
+start(false);
+</script>
+</body>
+</html>

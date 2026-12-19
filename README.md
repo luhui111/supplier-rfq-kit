@@ -73,6 +73,23 @@ If you change a quantity, re-enter that line’s partial carton measurements. Us
 
 Get a quote for direct delivery from each factory and another for delivery to the same warehouse in China. With those figures, [calculate the break-even freight price for combining orders from multiple suppliers](https://sourcedcn.com/guides/china-sample-shipping-cost?utm_source=github). Use the same final address and check which costs are included on each route.
 
+## Buy ready-made sets or source the parts separately?
+
+Download [sets-or-parts.html](sets-or-parts.html) with **Download raw file** and open it in your browser. Choose **Try example** for a stationery kit, or enter your own pack sizes and minimums. Use **Print** to keep a private copy. The calculator works offline and accepts two to six components.
+
+For a trial run of 36 stationery kits, each kit needs a case, two pencils and one card. The prices below are fictional and in CNY. Both options deliver to the same place.
+
+| Item | Packs to buy | Contents per pack | Cost per pack | Goods cost | Left after making 36 kits |
+| --- | ---: | --- | ---: | ---: | --- |
+| Ready-made kit | 6 | 6 kits | ¥54 | ¥324 | 0 kits |
+| Case | 3 | 12 cases | ¥52 | ¥156 | 0 cases |
+| Pencil | 3 | 25 pencils | ¥24 | ¥72 | 3 pencils |
+| Card | 1 | 50 cards | ¥18 | ¥18 | 14 cards |
+
+The ready-made route costs ¥324 + ¥12 for delivery, or **¥336**. The parts cost ¥246 + ¥60 for delivery and packing, or **¥306**. Another ¥30 for assembly would erase the saving. Check who will count, inspect and pack the kits. Compare [1688 trial order fees and delivery options](https://sourcedcn.com/1688-sourcing-agent-small-orders?utm_source=github) before approving a purchase.
+
+**整套买还是拆开配？** 每套需要两支铅笔，36 套共需 72 支。按每包 25 支买 3 包，会剩 3 支。卡片也有余量，但笔袋刚好 36 个，只够配 36 套。这个示例里，拆配多出的分拣和组装费若达到 30 元，两种买法总额就相同。运费或杂费待核时请留空，核实无费用再填零。
+
 ## Optional checks
 
-Run `node test.mjs` with a modern Node.js runtime to check the comparison logic and CSV safeguards. Run `node test-packing.mjs` to check carton counts, missing measurements and weight and volume totals. No packages are required. Both HTML files work independently of the test files.
+Run `node test.mjs` with a modern Node.js runtime to check the comparison logic and CSV safeguards. Run `node test-packing.mjs` to check carton counts, missing measurements and weight and volume totals. Run `node test-sets.mjs` to check the split order math. No packages are required. All three HTML files work independently of the test files.
